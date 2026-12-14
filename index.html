@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6 MODULE, GIRRRRL — Vocabulary Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Marck+Script&family=Montserrat:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --champagne: #F7E7CE;
+            --champagne-light: #FBF3E4;
+            --champagne-deep: #E8D0A9;
+            --burgundy: #650A24;
+            --burgundy-dark: #460516;
+            --burgundy-soft: #7E1432;
+            --white: #FFFFFF;
+            --green: #1E8449;
+            --green-light: #2ECC71;
+            --red: #B81D13;
+            --red-light: #E74C3C;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--champagne);
+            background-image: radial-gradient(circle at 10% 20%, var(--champagne-light) 0%, var(--champagne) 90%);
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            padding: 30px 15px 60px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* Ажурный заголовок в стиле референса */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 28px 20px 24px;
+            background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            border-radius: 24px;
+            border: 3px double var(--champagne);
+            box-shadow: 0 12px 30px rgba(101, 10, 36, 0.35);
+            position: relative;
+        }
+
+        header::before, header::after {
+            content: "✦ ❀ ✦";
+            display: block;
+            color: var(--champagne);
+            font-size: 1rem;
+            letter-spacing: 8px;
+            opacity: 0.8;
+        }
+
+        header::before {
+            margin-bottom: 6px;
+        }
+
+        header::after {
+            margin-top: 12px;
+        }
+
+        h1.fancy-title {
+            font-family: 'Kaushan Script', 'Marck Script', cursive;
+            font-size: clamp(2.8rem, 6.5vw, 4.6rem);
+            font-weight: 400;
+            color: var(--white);
+            letter-spacing: 1.5px;
+            text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            font-size: clamp(1rem, 2.2vw, 1.35rem);
+            color: var(--champagne-light);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        /* Карточки заданий */
+        .task-card {
+            background: linear-gradient(160deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            border: 2px solid var(--champagne-deep);
+            border-radius: 20px;
+            padding: 26px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 25px rgba(70, 5, 22, 0.3);
+            position: relative;
+        }
+
+        .task-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(247, 231, 206, 0.35);
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .task-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--champagne);
+            font-weight: 700;
+        }
+
+        .task-instruction {
+            width: 100%;
+            font-size: 0.95rem;
+            color: var(--champagne-light);
+            opacity: 0.92;
+            margin-top: -6px;
+        }
+
+        /* Панель управления проверкой */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .attempts-badge {
+            background: var(--champagne);
+            color: var(--burgundy-dark);
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.12);
+            white-space: nowrap;
+        }
+
+        .attempts-badge.depleted {
+            background: var(--red);
+            color: var(--white);
+        }
+
+        .check-btn {
+            background: var(--champagne);
+            color: var(--burgundy-dark);
+            border: 2px solid var(--white);
+            padding: 9px 22px;
+            border-radius: 999px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .check-btn:hover:not(:disabled) {
+            background: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .check-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .check-btn.solved {
+            background: var(--green);
+            color: var(--white);
+            border-color: var(--green-light);
+            opacity: 1;
+        }
+
+        /* Сопоставление */
+        .match-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 22px;
+        }
+
+        @media (max-width: 720px) {
+            .match-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(247, 231, 206, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .word-text {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--white);
+        }
+
+        .word-number {
+            color: var(--champagne);
+            margin-right: 6px;
+            font-weight: 700;
+        }
+
+        .translation-ref {
+            background: rgba(247, 231, 206, 0.12);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border-left: 4px solid var(--champagne);
+            font-size: 0.92rem;
+            line-height: 1.35;
+        }
+
+        .letter-label {
+            display: inline-block;
+            font-weight: 800;
+            color: var(--champagne);
+            margin-right: 8px;
+            font-size: 1.05rem;
+        }
+
+        select {
+            background: var(--champagne-light);
+            color: var(--burgundy-dark);
+            border: 2px solid var(--champagne-deep);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            min-width: 72px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--white);
+        }
+
+        /* Состояния правильности */
+        .is-correct {
+            background-color: var(--green) !important;
+            border-color: var(--green-light) !important;
+            color: var(--white) !important;
+        }
+
+        .is-wrong {
+            background-color: var(--red) !important;
+            border-color: var(--red-light) !important;
+            color: var(--white) !important;
+        }
+
+        select.is-correct {
+            background-color: var(--green-light) !important;
+            color: #000 !important;
+            border-color: var(--white) !important;
+        }
+
+        select.is-wrong {
+            background-color: var(--red-light) !important;
+            color: var(--white) !important;
+            border-color: var(--white) !important;
+        }
+
+        /* Задания на вставку пропусков */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 12px;
+            background: rgba(247, 231, 206, 0.12);
+            border-radius: 12px;
+            border: 1px dashed var(--champagne-deep);
+        }
+
+        .bank-item {
+            background: var(--champagne);
+            color: var(--burgundy-dark);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .bank-item:hover {
+            background: var(--white);
+            transform: scale(1.05);
+        }
+
+        .fill-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(247, 231, 206, 0.25);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            transition: all 0.25s ease;
+        }
+
+        .fill-input {
+            background: var(--champagne-light);
+            color: var(--burgundy-dark);
+            border: 2px solid var(--champagne-deep);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-width: 170px;
+            max-width: 100%;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .fill-input:focus {
+            outline: none;
+            border-color: var(--white);
+            background: var(--white);
+        }
+
+        .fill-input.is-correct {
+            background-color: var(--green) !important;
+            color: var(--white) !important;
+            border-color: var(--green-light) !important;
+        }
+
+        .fill-input.is-wrong {
+            background-color: var(--red) !important;
+            color: var(--white) !important;
+            border-color: var(--red-light) !important;
+        }
+
+        /* Задание 6: выбор из вариантов */
+        .choice-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            background: rgba(247, 231, 206, 0.16);
+            color: var(--white);
+            border: 1.5px solid var(--champagne-deep);
+            padding: 7px 16px;
+            border-radius: 999px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .choice-btn:hover {
+            background: var(--champagne);
+            color: var(--burgundy-dark);
+        }
+
+        .choice-btn.selected {
+            background: var(--champagne);
+            color: var(--burgundy-dark);
+            border-color: var(--white);
+            box-shadow: 0 0 0 2px var(--white);
+        }
+
+        .choice-btn.is-correct {
+            background: var(--green) !important;
+            color: var(--white) !important;
+            border-color: var(--green-light) !important;
+            box-shadow: none;
+        }
+
+        .choice-btn.is-wrong {
+            background: var(--red) !important;
+            color: var(--white) !important;
+            border-color: var(--red-light) !important;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 class="fancy-title">6 MODULE, GIRRRRL</h1>
+        <div class="subtitle">Conflict &amp; Resolution — Interactive Vocabulary</div>
+    </header>
+
+    <!-- ЗАДАНИЕ 1 -->
+    <section class="task-card" id="task-1" data-task="1">
+        <div class="task-header">
+            <div class="task-title">1. Сопоставь слово и перевод (Часть 1)</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-1">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(1)">Проверить</button>
+            </div>
+            <div class="task-instruction">Выбери букву перевода (А–К) для каждого слова слева.</div>
+        </div>
+        <div class="match-layout">
+            <div class="match-column" id="match-left-1"></div>
+            <div class="match-column" id="match-right-1"></div>
+        </div>
+    </section>
+
+    <!-- ЗАДАНИЕ 2 -->
+    <section class="task-card" id="task-2" data-task="2">
+        <div class="task-header">
+            <div class="task-title">2. Сопоставь слово и перевод (Часть 2)</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-2">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(2)">Проверить</button>
+            </div>
+            <div class="task-instruction">Выбери букву перевода (А–К) для каждого слова слева.</div>
+        </div>
+        <div class="match-layout">
+            <div class="match-column" id="match-left-2"></div>
+            <div class="match-column" id="match-right-2"></div>
+        </div>
+    </section>
+
+    <!-- ЗАДАНИЕ 3 -->
+    <section class="task-card" id="task-3" data-task="3">
+        <div class="task-header">
+            <div class="task-title">3. Вставь слово в предложение (Часть 1)</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-3">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(3)">Проверить</button>
+            </div>
+            <div class="task-instruction">Нажми на слово из банка или напечатай его в пропуске (слова из заданий 1–2).</div>
+        </div>
+        <div class="word-bank" id="bank-3"></div>
+        <div id="fill-container-3"></div>
+    </section>
+
+    <!-- ЗАДАНИЕ 4 -->
+    <section class="task-card" id="task-4" data-task="4">
+        <div class="task-header">
+            <div class="task-title">4. Вставь слово в предложение (Часть 2)</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-4">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(4)">Проверить</button>
+            </div>
+            <div class="task-instruction">Нажми на слово из банка или напечатай его в пропуске (слова из заданий 1–2).</div>
+        </div>
+        <div class="word-bank" id="bank-4"></div>
+        <div id="fill-container-4"></div>
+    </section>
+
+    <!-- ЗАДАНИЕ 5 -->
+    <section class="task-card" id="task-5" data-task="5">
+        <div class="task-header">
+            <div class="task-title">5. Вставь слово в предложение (Часть 3)</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-5">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(5)">Проверить</button>
+            </div>
+            <div class="task-instruction">Новая порция из 10 слов. Нажми на слово из банка или напечатай его в пропуске.</div>
+        </div>
+        <div class="word-bank" id="bank-5"></div>
+        <div id="fill-container-5"></div>
+    </section>
+
+    <!-- ЗАДАНИЕ 6 -->
+    <section class="task-card" id="task-6" data-task="6">
+        <div class="task-header">
+            <div class="task-title">6. Контекстный детектив</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-6">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(6)">Проверить</button>
+            </div>
+            <div class="task-instruction">Выбери единственное подходящее по смыслу слово из трёх вариантов.</div>
+        </div>
+        <div id="choice-container-6"></div>
+    </section>
+
+    <!-- ЗАДАНИЕ 7 -->
+    <section class="task-card" id="task-7" data-task="7">
+        <div class="task-header">
+            <div class="task-title">7. Ситуации и коллокации</div>
+            <div class="controls">
+                <span class="attempts-badge" id="attempts-7">Попытки: 3 / 3</span>
+                <button class="check-btn" onclick="checkTask(7)">Проверить</button>
+            </div>
+            <div class="task-instruction">Сопоставь оставшиеся 7 слов с их определениями/ситуациями (буквы А–Ж).</div>
+        </div>
+        <div class="match-layout">
+            <div class="match-column" id="match-left-7"></div>
+            <div class="match-column" id="match-right-7"></div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // ================= ДАННЫЕ ЗАДАНИЙ =================
+    const task1Data = {
+        words: [
+            { id: 'w1', word: 'aggression', correct: 'В' },
+            { id: 'w2', word: 'annoyance', correct: 'Д' },
+            { id: 'w3', word: 'let off steam', correct: 'Ж' },
+            { id: 'w4', word: 'drop (it / the subject)', correct: 'К' },
+            { id: 'w5', word: 'grip', correct: 'И' },
+            { id: 'w6', word: 'offence', correct: 'З' },
+            { id: 'w7', word: 'tremendous', correct: 'А' },
+            { id: 'w8', word: "twist someone's words", correct: 'Г' },
+            { id: 'w9', word: 'get your wires crossed', correct: 'Е' },
+            { id: 'w10', word: 'clear the air', correct: 'Б' }
+        ],
+        translations: [
+            { letter: 'А', text: 'огромный, колоссальный' },
+            { letter: 'Б', text: 'разрядить обстановку, прояснить ситуацию' },
+            { letter: 'В', text: 'агрессия' },
+            { letter: 'Г', text: 'искажать чьи-то слова' },
+            { letter: 'Д', text: 'раздражение, досада' },
+            { letter: 'Е', text: 'запутаться, неправильно понять друг друга' },
+            { letter: 'Ж', text: 'выпустить пар' },
+            { letter: 'З', text: 'обида' },
+            { letter: 'И', text: 'хватка, контроль' },
+            { letter: 'К', text: 'прекратить (обсуждать / делать)' }
+        ]
+    };
+
+    const task2Data = {
+        words: [
+            { id: 'w11', word: 'not the end of the world', correct: 'Б' },
+            { id: 'w12', word: 'no use crying over spilt milk', correct: 'И' },
+            { id: 'w13', word: 'go round in circles', correct: 'Д' },
+            { id: 'w14', word: 'break down', correct: 'З' },
+            { id: 'w15', word: 'break out', correct: 'Г' },
+            { id: 'w16', word: 'casualty', correct: 'Е' },
+            { id: 'w17', word: 'complexity', correct: 'В' },
+            { id: 'w18', word: 'continuation', correct: 'Ж' },
+            { id: 'w19', word: 'coup', correct: 'А' },
+            { id: 'w20', word: 'domain', correct: 'К' }
+        ],
+        translations: [
+            { letter: 'А', text: 'государственный переворот' },
+            { letter: 'Б', text: 'не конец света' },
+            { letter: 'В', text: 'сложность' },
+            { letter: 'Г', text: 'вспыхнуть, разразиться' },
+            { letter: 'Д', text: 'ходить по кругу, топтаться на месте' },
+            { letter: 'Е', text: 'пострадавший, жертва' },
+            { letter: 'Ж', text: 'продолжение' },
+            { letter: 'З', text: 'сорваться, потерпеть крах' },
+            { letter: 'И', text: 'слезами горю не поможешь' },
+            { letter: 'К', text: 'область, сфера' }
+        ]
+    };
+
+    const task3Data = {
+        bank: ['offence', 'let off steam', 'wires crossed', 'clear the air', 'break out', 'casualty'],
+        items: [
+            {
+                before: "1. Don't take ",
+                after: ", I didn't mean to sound rude!",
+                answers: ['offence']
+            },
+            {
+                before: "2. After the gym, I felt much better — it really helped me to ",
+                after: ".",
+                answers: ['let off steam']
+            },
+            {
+                before: "3. I think we've got our ",
+                after: " — I was talking about the new manager, not his brother!",
+                answers: ['wires crossed']
+            },
+            {
+                before: "4. We need to have a serious talk and ",
+                after: " before we start working on this project together.",
+                answers: ['clear the air']
+            },
+            {
+                before: "5. Fighting can ",
+                after: " on the border at any moment.",
+                answers: ['break out']
+            },
+            {
+                before: "6. Fortunately, there was only one ",
+                after: " in the accident, and he is recovering now.",
+                answers: ['casualty']
+            }
+        ]
+    };
+
+    const task4Data = {
+        bank: ['go round in circles', 'break down', 'coup', 'annoyance', 'tremendous', 'drop'],
+        items: [
+            {
+                before: "1. The negotiations will ",
+                after: " if neither side agrees to compromise.",
+                answers: ['break down']
+            },
+            {
+                before: "2. Stop arguing — you're just ",
+                after: " and nobody is changing their mind.",
+                answers: ['going round in circles', 'go round in circles']
+            },
+            {
+                before: "3. The military ",
+                after: " overthrew the government in a single night.",
+                answers: ['coup']
+            },
+            {
+                before: "4. Having to remember ten passwords is a real ",
+                after: ".",
+                answers: ['annoyance']
+            },
+            {
+                before: "5. The film was a ",
+                after: " success and won five awards.",
+                answers: ['tremendous']
+            },
+            {
+                before: "6. I wish you would ",
+                after: " it and stop bringing up my past mistakes!",
+                answers: ['drop']
+            }
+        ]
+    };
+
+    const task5Data = {
+        bank: ['escalate', 'fatality', 'feed in', 'join forces', 'gain ground', 'inversion', 'legitimate', 'notable', 'rage', 'renewal'],
+        items: [
+            {
+                before: "1. Sending more troops to the border will only ",
+                after: " the conflict.",
+                answers: ['escalate']
+            },
+            {
+                before: "2. The earthquake caused severe damage, but thankfully there was no ",
+                after: " reported.",
+                answers: ['fatality']
+            },
+            {
+                before: "3. We need to ",
+                after: " all the questionnaire responses before analysing them.",
+                answers: ['feed in']
+            },
+            {
+                before: "4. The two rival companies decided to ",
+                after: " to fight off the new competitor in the market.",
+                answers: ['join forces']
+            },
+            {
+                before: "5. The party is ",
+                after: " in the polls and looks likely to win more seats.",
+                answers: ['gaining ground', 'gain ground']
+            },
+            {
+                before: "6. In an ironic ",
+                after: " of the situation, the peace negotiator started a huge argument.",
+                answers: ['inversion']
+            },
+            {
+                before: "7. The government was recognized as the only ",
+                after: " representative of the country.",
+                answers: ['legitimate']
+            },
+            {
+                before: "8. The storm ",
+                after: " over the city all night, destroying everything in its path.",
+                answers: ['raged', 'rage']
+            },
+            {
+                before: "9. The spring saw a ",
+                after: " of hostilities between the two countries.",
+                answers: ['renewal']
+            },
+            {
+                before: "10. She made a ",
+                after: " contribution to the field of biology.",
+                answers: ['notable']
+            }
+        ]
+    };
+
+    const task6Data = [
+        {
+            sentence: "1. The EU decided to impose economic ______ on the country.",
+            options: ['sanctions', 'dynamics', 'allegations'],
+            correct: 'sanctions'
+        },
+        {
+            sentence: "2. Rebels managed to ______ control of the presidential palace.",
+            options: ['withdraw', 'seize', 'stage'],
+            correct: 'seize'
+        },
+        {
+            sentence: "3. Students decided to ______ a protest against the rent rises.",
+            options: ['bombard', 'rage', 'stage'],
+            correct: 'stage'
+        },
+        {
+            sentence: "4. We constantly ______ for knowledge and self-improvement.",
+            options: ['strive', 'feed', 'invert'],
+            correct: 'strive'
+        },
+        {
+            sentence: "5. The government agreed to ______ its troops from the border area.",
+            options: ['seize', 'withdraw', 'stage'],
+            correct: 'withdraw'
+        },
+        {
+            sentence: "6. He strongly denied the ______ that he had stolen the money.",
+            options: ['fatalities', 'allegations', 'renewals'],
+            correct: 'allegations'
+        },
+        {
+            sentence: "7. Since my ad went online, I have been ______ with emails and requests.",
+            options: ['withdrawn', 'bombarded', 'engaged'],
+            correct: 'bombarded'
+        },
+        {
+            sentence: "8. Getting enough sleep before the exam is absolutely ______ .",
+            options: ['crucial', 'hostile', 'gross'],
+            correct: 'crucial'
+        }
+    ];
+
+    const task7Data = {
+        words: [
+            { id: 'w39', word: 'siege', correct: 'Д' },
+            { id: 'w40', word: 'dispute', correct: 'А' },
+            { id: 'w41', word: 'engage in', correct: 'Ж' },
+            { id: 'w42', word: 'gross', correct: 'Б' },
+            { id: 'w43', word: 'harassment', correct: 'В' },
+            { id: 'w44', word: 'hostile', correct: 'Г' },
+            { id: 'w45', word: 'dynamics', correct: 'Е' }
+        ],
+        translations: [
+            { letter: 'А', text: 'серьёзное разногласие или спор между людьми / группами' },
+            { letter: 'Б', text: 'очень серьёзный и недопустимый (напр., gross negligence)' },
+            { letter: 'В', text: 'угрожающее или неприятное поведение по отношению к кому-либо' },
+            { letter: 'Г', text: 'недружелюбный, намеренный причинить вред' },
+            { letter: 'Д', text: 'длительное окружение города / крепости для принуждения к сдаче' },
+            { letter: 'Е', text: 'то, как люди или вещи реагируют и влияют друг на друга' },
+            { letter: 'Ж', text: 'принимать участие в какой-либо деятельности' }
+        ]
+    };
+
+    // ================= СОСТОЯНИЕ =================
+    const attempts = { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3 };
+    const solved = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false };
+
+    // ================= РЕНДЕР =================
+    function renderMatchTask(taskNum, data) {
+        const leftEl = document.getElementById(`match-left-${taskNum}`);
+        const rightEl = document.getElementById(`match-right-${taskNum}`);
+        const letters = data.translations.map(t => t.letter);
+
+        leftEl.innerHTML = data.words.map((item, idx) => `
+            <div class="match-row" data-word-id="${item.id}" data-correct="${item.correct}">
+                <span class="word-text"><span class="word-number">${idx + 1}.</span>${item.word}</span>
+                <select data-task="${taskNum}" onchange="clearRowState(this)">
+                    <option value="">—</option>
+                    ${letters.map(l => `<option value="${l}">${l}</option>`).join('')}
+                </select>
+            </div>
+        `).join('');
+
+        rightEl.innerHTML = data.translations.map(t => `
+            <div class="translation-ref">
+                <span class="letter-label">${t.letter}.</span>${t.text}
+            </div>
+        `).join('');
+    }
+
+    function renderFillTask(taskNum, data) {
+        const bankEl = document.getElementById(`bank-${taskNum}`);
+        const containerEl = document.getElementById(`fill-container-${taskNum}`);
+
+        bankEl.innerHTML = data.bank.map(w => `<span class="bank-item" onclick="useBankWord(${taskNum}, '${w.replace(/'/g, "\\'")}')">${w}</span>`).join('');
+
+        containerEl.innerHTML = data.items.map((item, idx) => `
+            <div class="fill-item" data-item-idx="${idx}">
+                ${item.before}
+                <input type="text" class="fill-input" data-task="${taskNum}" data-idx="${idx}"
+                       autocomplete="off" spellcheck="false" oninput="clearInputState(this)" placeholder="...">
+                ${item.after}
+            </div>
+        `).join('');
+    }
+
+    function renderChoiceTask() {
+        const container = document.getElementById('choice-container-6');
+        container.innerHTML = task6Data.map((item, idx) => `
+            <div class="fill-item" data-choice-idx="${idx}">
+                <div>${item.sentence}</div>
+                <div class="choice-options">
+                    ${item.options.map(opt => `
+                        <button type="button" class="choice-btn"
+                                data-task="6" data-idx="${idx}" data-value="${opt}"
+                                onclick="selectChoice(this)">${opt}</button>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ================= ВЗАИМОДЕЙСТВИЕ =================
+    let lastFocusedInput = null;
+    document.addEventListener('focusin', (e) => {
+        if (e.target.classList.contains('fill-input')) {
+            lastFocusedInput = e.target;
+        }
+    });
+
+    function useBankWord(taskNum, word) {
+        if (solved[taskNum] || attempts[taskNum] <= 0) return;
+
+        if (lastFocusedInput && lastFocusedInput.dataset.task == taskNum) {
+            lastFocusedInput.value = word;
+            clearInputState(lastFocusedInput);
+            lastFocusedInput.focus();
+            return;
+        }
+
+        const inputs = document.querySelectorAll(`.fill-input[data-task="${taskNum}"]`);
+        for (const inp of inputs) {
+            if (!inp.value.trim()) {
+                inp.value = word;
+                clearInputState(inp);
+                inp.focus();
+                return;
+            }
+        }
+        if (inputs.length > 0) {
+            inputs[inputs.length - 1].value = word;
+            clearInputState(inputs[inputs.length - 1]);
+        }
+    }
+
+    function clearRowState(selectEl) {
+        const row = selectEl.closest('.match-row');
+        row.classList.remove('is-correct', 'is-wrong');
+        selectEl.classList.remove('is-correct', 'is-wrong');
+    }
+
+    function clearInputState(inputEl) {
+        inputEl.classList.remove('is-correct', 'is-wrong');
+    }
+
+    function selectChoice(btn) {
+        const taskNum = Number(btn.dataset.task);
+        if (solved[taskNum] || attempts[taskNum] <= 0) return;
+
+        const idx = btn.dataset.idx;
+        const group = document.querySelectorAll(`.choice-btn[data-task="${taskNum}"][data-idx="${idx}"]`);
+        group.forEach(b => {
+            b.classList.remove('selected', 'is-correct', 'is-wrong');
+        });
+        btn.classList.add('selected');
+    }
+
+    // ================= НОРМАЛИЗАЦИЯ ОТВЕТОВ =================
+    function normalizeText(str) {
+        return str
+            .toLowerCase()
+            .trim()
+            .replace(/[.,!?;:]/g, '')
+            .replace(/\s+/g, ' ');
+    }
+
+    // ================= ПРОВЕРКА =================
+    function checkTask(taskNum) {
+        if (solved[taskNum] || attempts[taskNum] <= 0) return;
+
+        const section = document.getElementById(`task-${taskNum}`);
+        let total = 0;
+        let correctCount = 0;
+
+        if (taskNum === 1 || taskNum === 2 || taskNum === 7) {
+            const rows = section.querySelectorAll('.match-row');
+            total = rows.length;
+            rows.forEach(row => {
+                const select = row.querySelector('select');
+                const correct = row.dataset.correct;
+                row.classList.remove('is-correct', 'is-wrong');
+                select.classList.remove('is-correct', 'is-wrong');
+
+                if (select.value === correct) {
+                    row.classList.add('is-correct');
+                    select.classList.add('is-correct');
+                    correctCount++;
+                } else {
+                    row.classList.add('is-wrong');
+                    select.classList.add('is-wrong');
+                }
+            });
+        } else if (taskNum === 3 || taskNum === 4 || taskNum === 5) {
+            const dataMap = { 3: task3Data, 4: task4Data, 5: task5Data };
+            const items = dataMap[taskNum].items;
+            const inputs = section.querySelectorAll('.fill-input');
+            total = items.length;
+
+            inputs.forEach((inp, idx) => {
+                const item = items[idx];
+                const userVal = normalizeText(inp.value);
+                const isCorrect = item.answers.some(ans => normalizeText(ans) === userVal);
+
+                inp.classList.remove('is-correct', 'is-wrong');
+                if (isCorrect && userVal !== '') {
+                    inp.classList.add('is-correct');
+                    correctCount++;
+                } else {
+                    inp.classList.add('is-wrong');
+                }
+            });
+        } else if (taskNum === 6) {
+            total = task6Data.length;
+            task6Data.forEach((item, idx) => {
+                const buttons = section.querySelectorAll(`.choice-btn[data-idx="${idx}"]`);
+                let selectedBtn = null;
+                buttons.forEach(b => {
+                    if (b.classList.contains('selected')) selectedBtn = b;
+                    b.classList.remove('is-correct', 'is-wrong');
+                });
+
+                if (selectedBtn && selectedBtn.dataset.value === item.correct) {
+                    selectedBtn.classList.add('is-correct');
+                    correctCount++;
+                } else if (selectedBtn) {
+                    selectedBtn.classList.add('is-wrong');
+                }
+            });
+        }
+
+        const badge = document.getElementById(`attempts-${taskNum}`);
+        const btn = section.querySelector('.check-btn');
+
+        if (correctCount === total && total > 0) {
+            solved[taskNum] = true;
+            btn.textContent = 'Идеально! ✓';
+            btn.classList.add('solved');
+            btn.disabled = true;
+            badge.textContent = 'Выполнено! ♥';
+        } else {
+            attempts[taskNum]--;
+            badge.textContent = `Попытки: ${attempts[taskNum]} / 3`;
+            if (attempts[taskNum] <= 0) {
+                badge.classList.add('depleted');
+                badge.textContent = 'Попытки: 0 / 3';
+                btn.textContent = 'Попытки исчерпаны';
+                btn.disabled = true;
+            }
+        }
+    }
+
+    // ================= ИНИЦИАЛИЗАЦИЯ =================
+    renderMatchTask(1, task1Data);
+    renderMatchTask(2, task2Data);
+    renderFillTask(3, task3Data);
+    renderFillTask(4, task4Data);
+    renderFillTask(5, task5Data);
+    renderChoiceTask();
+    renderMatchTask(7, task7Data);
+</script>
+</body>
+</html>
